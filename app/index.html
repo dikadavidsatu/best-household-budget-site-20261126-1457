@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Ledger — the household budget planner</title>
+<meta name="description" content="A warm, working household budget planner: dashboard, 50/30/20 budget, transactions, bills, savings goals and money tools.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true">H&amp;L</span>
+    <span class="brand-text">Hearth <span class="amp">&amp;</span> Ledger<small>household budget planner</small></span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="#/" data-nav="dashboard">Dashboard</a>
+    <a href="#/budget" data-nav="budget">Budget</a>
+    <a href="#/transactions" data-nav="transactions">Transactions</a>
+    <a href="#/bills" data-nav="bills">Bills</a>
+    <a href="#/goals" data-nav="goals">Goals</a>
+    <a href="#/tools" data-nav="tools">Tools</a>
+    <a href="#/guide" data-nav="guide">Guide</a>
+  </nav>
+</header>
+
+<main id="app" class="wrap"><!-- views render here --></main>
+
+<footer class="footer wrap">
+  <p><strong>Hearth &amp; Ledger</strong> — a working household budget site. Everything runs in your
+  browser from this page's own files; your edits are saved on this device only.</p>
+  <p><button id="reset-data" class="linklike" type="button">Reset to the demo household</button>
+  · Demo figures are fictional and shown in US dollars.</p>
+</footer>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>
