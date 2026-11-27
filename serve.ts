@@ -1,33 +1,62 @@
-// serve.ts — a tiny static server for local preview: serves app/ at the
-// root on http://localhost:8080, exactly as the site expects to be hosted.
+// serve.ts — preview server for Pantry & Purse.
+//
+// Serves the app/ folder at http://localhost:8080 so the site can be
+// browsed exactly as a static host would serve it:
+//
 //   node serve.ts
+//
+// Deliberately tiny: it maps "/" to index.html, answers with a content
+// type guessed from the file extension, refuses paths that climb out
+// of app/, and 404s anything that is not a file in the folder. The
+// site itself needs nothing more — it makes no API calls.
+
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), 'app');
-const types: Record<string, string> = {
+const appRoot = resolve(fileURLToPath(new URL('./app/', import.meta.url)));
+const PORT = 8080;
+
+const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json',
+  '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
-createServer(async (req, res) => {
+const server = createServer(async (request, response) => {
   try {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
-    if (path === '/' || path === '\\') path = '/index.html';
-    const file = join(root, path);
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
-    res.end(body);
+    const { pathname } = new URL(request.url ?? '/', `http://localhost:${PORT}`);
+    const wanted = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
+    const filePath = resolve(join(appRoot, '.' + wanted));
+
+    if (filePath !== appRoot && !filePath.startsWith(appRoot + sep)) {
+      response.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
+      response.end('outside the site folder');
+      return;
+    }
+
+    const info = await stat(filePath);
+    if (!info.isFile()) throw new Error('not a file');
+
+    const body = await readFile(filePath);
+    response.writeHead(200, {
+      'content-type': CONTENT_TYPES[extname(filePath).toLowerCase()] ?? 'application/octet-stream',
+    });
+    response.end(body);
   } catch {
-    res.writeHead(404, { 'content-type': 'text/plain' });
-    res.end('not found');
+    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    response.end('not found');
   }
-}).listen(8080, () => console.log('Hearth & Ledger at http://localhost:8080'));
+});
+
+server.listen(PORT, () => {
+  console.log(`Pantry & Purse is being served at http://localhost:${PORT}`);
+});
